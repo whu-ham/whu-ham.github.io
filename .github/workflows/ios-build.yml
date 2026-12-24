@@ -11,11 +11,22 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: xcode-27
     permissions:
       contents: read
 
     steps:
+      - name: Verify the iOS SDK
+        run: |
+          xcodebuild -version
+          sdk_version=$(xcrun --sdk iphoneos --show-sdk-version)
+          sdk_major=${sdk_version%%.*}
+          if [[ ! "$sdk_major" =~ ^[0-9]+$ ]] || (( sdk_major < 27 )); then
+            echo "::error::Expected iOS SDK 27 or later, found $sdk_version"
+            exit 1
+          fi
+          echo "iOS SDK $sdk_version"
+
       - name: Checkout iOS repository
         uses: actions/checkout@v5
         with:
